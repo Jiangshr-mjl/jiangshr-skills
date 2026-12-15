@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分镜预览 · 前后对比</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; height:100dvh; background:#e9eff4; color:#102f4e; font-family:"Microsoft YaHei",sans-serif; display:grid; grid-template-rows:1fr auto }
+main { display:grid; place-items:center; container-type:size; min-height:0 }
+article { position:relative; width:min(96cqw,170.66cqh); aspect-ratio:16/9; container-type:inline-size; background:white; overflow:hidden; box-shadow:0 1rem 3rem #1234 }
+article:fullscreen { width:100vw; height:100vh; display:grid; place-items:center; background:#111 }
+#slide { position:relative; width:100%; aspect-ratio:16/9; container-type:inline-size; background:white; overflow:hidden }
+article:fullscreen #slide { width:min(100vw,177.7778vh) }
+h1 { margin:0; font-size:3.6cqw; position:absolute; left:7%; top:9% }
+.plot { position:absolute; left:7%; top:29%; width:52%; height:57%; border-bottom:.18cqw solid #9db5c8 }
+.bar { position:absolute; width:24%; height:76%; bottom:0; left:13%; background:#a6c9df; color:#234c6a }
+.value,.name { position:absolute; width:100%; text-align:center; font-size:2.3cqw; font-weight:600; bottom:calc(100% + .6cqw) }
+.name { top:calc(100% + .7cqw); bottom:auto; font-size:1.8cqw; font-weight:400 }
+#copy { visibility:hidden; background:#176797 }
+#copy span { opacity:0 }
+#result { position:absolute; top:43%; left:66%; opacity:0; font-size:2.3cqw }
+#result strong { display:block; color:#176797; font-size:5.8cqw }
+[data-step="1"] #copy { visibility:visible; left:63%; height:19%; transition:left .56s ease-in-out,height .20s .65s ease-in }
+[data-step="1"] #copy span { opacity:1; transition:opacity .2s .86s }
+[data-step="1"] #result { opacity:1; transition:opacity .28s .96s }
+nav { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:12px 2vw 18px }
+output { margin-right:auto; font-size:14px }
+button { cursor:pointer; font:inherit; font-size:14px; padding:8px 12px; color:inherit; border:1px solid #bdcddb; background:white; border-radius:6px }
+#next { background:#163f66; color:white }
+button:disabled { opacity:.45; cursor:default }
+@media(max-width:580px){output{width:100%} button{padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){article * {transition:none!important}}
+</style>
+<main>
+<article id="stage" data-step="0" aria-label="前后对比示意">
+  <div id="slide">
+    <h1>工序调整后，每批耗时缩短了多少？</h1>
+    <div class="plot">
+      <div class="bar"><span class="value">80 分钟</span><span class="name">调整前</span></div>
+      <div class="bar" id="copy"><span class="value">20 分钟</span><span class="name">调整后</span></div>
+    </div>
+    <div id="result">每批节省<strong>60 分钟</strong></div>
+  </div>
+</article>
+</main>
+<nav aria-label="审稿控制">
+  <output id="status" aria-live="polite"></output>
+  <button id="back">上一镜</button><button id="next">下一镜</button>
+  <button id="replay">重播</button><button id="full">全屏</button>
+</nav>
+<script>
+const byId = id => document.getElementById(id);
+const stage = byId("stage");
+const scenes = ["原柱", "等高平移后骤降"];
+let step = 0;
+let timer;
+function show(index) {
+  clearTimeout(timer);
+  step = Math.max(0, Math.min(index, scenes.length - 1));
+  stage.dataset.step = step;
+  byId("back").disabled = step === 0;
+  byId("next").disabled = step === scenes.length - 1;
+  byId("status").textContent = "演示数据 · " + (step + 1) + "/" + scenes.length + " · " + scenes[step];
+}
+function replay() {
+  show(0);
+  timer = setTimeout(() => show(1), 600);
+}
+function fullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else stage.requestFullscreen();
+}
+byId("next").onclick = () => show(step + 1);
+byId("back").onclick = () => show(step - 1);
+byId("replay").onclick = replay;
+byId("full").onclick = fullscreen;
+stage.onclick = event => {
+  if (!event.target.closest("a,button")) show(step + 1);
+};
+document.addEventListener("keydown", event => {
+  if (event.target.closest("button,a") && ["Enter"," "].includes(event.key)) return;
+  if (["ArrowRight","PageDown"," "].includes(event.key)) show(step + 1);
+  else if (["ArrowLeft","PageUp"].includes(event.key)) show(step - 1);
+  else if (event.key.toLowerCase() === "r") replay();
+  else if (event.key.toLowerCase() === "f") fullscreen();
+  else return;
+  event.preventDefault();
+});
+show(0);
+</script>
+</html>
