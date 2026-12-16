@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-academic-writing"
-  short_description: "起草和润色英文学术论文，诊断写作问题并协助准备审稿回复"
+  short_description: "让你的AI学会学术写作"
   default_prompt: "请用 $jsr-academic-writing 润色这段英文论文，并用中文简述关键修改。"

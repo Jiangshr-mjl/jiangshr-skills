@@ -1,6 +1,6 @@
 interface:
   display_name: "jsr-paper-rename"
-  short_description: "下载论文后按期刊、年份、第一作者和题目统一命名，兼容补充材料"
+  short_description: "自动重命名下载的论文及其补充材料，统一为“期刊 - 年份 - 第一作者 - 题目”的格式"
   default_prompt: "使用 $jsr-paper-rename 将下载的论文 PDF 按期刊-年份-作者-题目命名。"
 policy:
   allow_implicit_invocation: true

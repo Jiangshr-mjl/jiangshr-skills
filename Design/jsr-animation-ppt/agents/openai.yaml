@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-animation-ppt"
-  short_description: "从汇报大纲到逐页动效预览、PowerPoint 放映验收与计时讲稿"
+  short_description: "一起来做一个动效十足的PPT吧"
   default_prompt: "请用 $jsr-animation-ppt 根据我的材料规划整场汇报，先给我看第一页的 HTML 预览，确认后再写入 PPT。"

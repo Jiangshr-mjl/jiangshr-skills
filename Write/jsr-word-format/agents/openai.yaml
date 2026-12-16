@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-word-format"
-  short_description: "按中山大学本科毕业论文规范统一 Word 文档的版式、图表和公式"
+  short_description: "生成word统一格式"
   default_prompt: "请用 $jsr-word-format 检查并统一这份 Word 文档的排版。"

@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-paper-fast-read"
-  short_description: "用中文概括论文的科学问题、研究数据与方法以及核心结论"
+  short_description: "快速读懂一篇论文，研究了什么、用了什么数据和方法、得出了什么结论"
   default_prompt: "请用 $jsr-paper-fast-read 概括这篇论文的科学问题、数据与方法、核心结论。"
