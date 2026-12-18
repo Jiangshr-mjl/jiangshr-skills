@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-academic-writing"
-  short_description: "让你的AI学会学术写作"
-  default_prompt: "请用 $jsr-academic-writing 润色这段英文论文，并用中文简述关键修改。"
+  short_description: "审改中英文论文的论证、章节与语言，核对引文和投稿返修文字"
+  default_prompt: "请用 $jsr-academic-writing 检查这段论文的论证和表达，保留原意与引文，用中文简述关键修改。"

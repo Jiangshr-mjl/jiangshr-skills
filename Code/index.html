@@ -7,8 +7,8 @@
     <meta name="description" content="Jiangshr-Skills 提供 jsr-algorithm-dev 的使用示例。可复制提示词或下载完整技能。">
     <link rel="icon" href="../assets/favicon-DmlScSz4.svg" type="image/svg+xml" sizes="any">
     <link rel="preload" as="font" href="../assets/inter-latin-standard-normal-BwkfbSeq.woff2" type="font/woff2" crossorigin>
-    <script type="module" crossorigin src="../assets/index-C5kC_SkH.js"></script>
-    <link rel="stylesheet" crossorigin href="../assets/index-WZ-SO-kT.css">
+    <script type="module" crossorigin src="../assets/index-Bnd1QHX4.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-B30vv6yU.css">
   </head>
   <body id="top">
     <a class="skip" href="#content">跳至技能内容</a>
@@ -137,7 +137,7 @@
           <h2 class="skill-title" id="jsr-algorithm-dev-title" lang="en">jsr-algorithm-dev</h2>
           <p class="summary">和AI一起多线程并行开发算法，<wbr>有记录，<wbr>好管理，<wbr>够听话</p>
           <div class="actions">
-            <a class="download" href="../downloads/jsr-algorithm-dev.zip" download aria-label="下载 Skill，jsr-algorithm-dev ZIP">下载 Skill <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <a class="download" href="../downloads/jsr-algorithm-dev.zip?v=fd3b012b587e7fa1" download aria-label="下载 Skill，jsr-algorithm-dev ZIP">下载 Skill <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
             <button data-copy aria-label="复制提示词，jsr-algorithm-dev">
@@ -187,5 +187,58 @@
 <a lang="en" href="#Code" data-group="Code">Code</a></nav>
     </main>
     <div class="sr-only" role="status" id="feedback"></div>
+    <script data-site-version="29429cc1cbf447dd" data-manifest="../version.json">
+// 构建时内联在首页及各栏目页中，独立于主应用运行。
+(() => {
+  const { siteVersion, manifest } = document.currentScript.dataset
+  const valid = /^[a-f0-9]{16}$/
+  const address = new URL(location.href)
+  const requested = address.searchParams.get('__jsr')
+  if (valid.test(requested)) {
+    address.searchParams.delete('__jsr')
+    history.replaceState(history.state, '', address)
+    // 同步普通地址的 HTTP 缓存，避免再次打开收藏时又先读到旧页面。
+    if (requested === siteVersion) fetch(address, { cache: 'reload', priority: 'low' }).catch(() => {})
+  }
+
+  // 合并切回标签页时的连续事件。刚刚自动跳转过的页面也不立即重试。
+  let lastCheck = valid.test(requested) ? Date.now() : 0
+  let checking = false
+  async function check() {
+    if (document.hidden || checking || Date.now() - lastCheck < 5000) return
+    checking = true
+    lastCheck = Date.now()
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 10000)
+    try {
+      const { signal } = controller
+      const response = await fetch(manifest + '?t=' + lastCheck, { cache: 'no-store', signal })
+      if (!response.ok) return
+      const { version } = await response.json()
+      if (typeof version !== 'string' || !valid.test(version) || version === siteVersion) return
+
+      // 分批发布或 CDN 尚未同步时，先确认当前入口已经是目标版本再切换。
+      const next = new URL(location.href)
+      next.searchParams.set('__jsr', version)
+      const page = await fetch(next, { cache: 'reload', signal })
+      if (!page.ok || !(await page.text()).includes('data-site-version="' + version + '"')) return
+      if (document.hidden) return
+      next.hash = location.hash
+      location.replace(next)
+    } catch {
+      // 离线、请求超时或版本文件暂不可用时，继续使用已打开的页面。
+    } finally {
+      clearTimeout(timeout)
+      checking = false
+    }
+  }
+
+  window.addEventListener('pageshow', check)
+  window.addEventListener('focus', check)
+  window.addEventListener('online', check)
+  document.addEventListener('visibilitychange', check)
+  setInterval(check, 60000)
+})()
+</script>
   </body>
 </html>

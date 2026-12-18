@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper Library · 文献库</title>
+  <link rel="icon" href="./PaperLibrary/assets/book.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./PaperLibrary/assets/style.css">
+  <link rel="stylesheet" href="./PaperLibrary/assets/editor.css">
+  <style>
+    /* Keep recovery instructions legible even when the external styles are missing. */
+    #startup { max-width: 32rem; margin: 15vh auto 0; padding: 0 24px; color: #1e2c3e; font: 16px/1.75 "Segoe UI", "Microsoft YaHei", sans-serif }
+    #startup [hidden], #startup[hidden], #library[hidden] { display: none !important }
+    #startup h1 { margin: 16px 0 10px; font-size: 24px }
+    #startup p { margin: 10px 0; color: #485c73 }
+    #startup strong { color: #315f9e }
+    #startup label { display: block; margin-top: 24px; font-size: 14px }
+    #startup input { width: 100%; box-sizing: border-box; border: 1px solid #cdd7e3; background: #f5f7fa; border-radius: 6px; padding: 10px; margin-top: 5px; font: inherit; color: inherit }
+  </style>
+  <meta name="library-id" content="__LIBRARY_ID__">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; img-src file: data: blob:; frame-src blob:; object-src blob:; base-uri 'none'; form-action 'none'">
+  <script defer src="./PaperLibrary/assets/storage.js"></script>
+  <script defer src="./PaperLibrary/assets/model.js"></script>
+  <script defer src="./PaperLibrary/assets/editor.js"></script>
+  <script defer src="./PaperLibrary/assets/app.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" width="0" height="0" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="document" viewBox="0 0 40 48">
+      <path d="M8 1.5h17l11 11V42a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V5.5a4 4 0 0 1 4-4Z" fill="white" stroke="#c7cad2"/>
+      <path d="M25 2v7a4 4 0 0 0 4 4h7" fill="#e9ebf0" stroke="#c7cad2"/>
+      <path d="M10 14h9m-9 5h19m-19 5h14" stroke="#c8ccd4" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="1" y="28.5" width="28" height="13" rx="3" fill="#e34c46"/>
+      <path d="M6.5 38v-6h2a2 2 0 0 1 0 4h-2m7-4h1a3 3 0 0 1 0 6h-1zm7 6v-6H24m-3.5 3h3" fill="none" stroke="white" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="folder-add" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM9 13.5h6m-3-3v6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5.5h18M3 12h18M3 18.5h18"/></symbol>
+    <symbol id="sync" viewBox="0 0 24 24"><path d="M20 10a8.1 8.1 0 0 0-14-3L3.5 10m0-5v5h5M4 14a8.1 8.1 0 0 0 14 3l2.5-3m0 5v-5h-5"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M10 2h4l.7 2.6 2.6 1.5L20 5.4l2 3.4-2 2V14l2 1.7-2.1 3.2-2.6-.9-2.6 1.5L14 22h-4l-.7-2.5L6.7 18l-2.6.9L2 15.7 4 14v-3.2l-2-2 2-3.4 2.7.7 2.6-1.5z"/></symbol>
+    <symbol id="all" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16m5-15 6 15M3 20h18"/></symbol>
+    <symbol id="recent" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="untagged" viewBox="0 0 24 24"><path d="M3 14v6h18v-6l-3-9H6l-3 9h5l1 2h6l1-2h5"/></symbol>
+    <symbol id="notes" viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 0 1 1 1v11l-6 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 18v-6h6M8 8h8m-8 4h5"/></symbol>
+    <symbol id="images" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.75"/><path d="m4 18 5-5 3 3 5-6 4 4"/></symbol>
+    <symbol id="incomplete" viewBox="0 0 24 24"><path d="M20 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6M9 15l1-4 9-9 3 3-9 9zM17 4l3 3"/></symbol>
+    <symbol id="missing" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 9v5m0 3v.5"/></symbol>
+    <symbol id="tag" viewBox="0 0 24 24"><path d="M3 4a1 1 0 0 1 1-1h8l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.5"/></symbol>
+    <symbol id="group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2 20c0-4 2-6 7-6s7 2 7 6m-.5-15a3.5 3.5 0 1 1 0 7M18 15c3 .5 4 2 4 5"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 7V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zM2 10h20"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M13 4h7v7M20 4 10 14m0-9H4v15h15v-6"/></symbol>
+    <symbol id="sort" viewBox="0 0 24 24"><path d="M3 6h11M3 12h8m-8 6h5m10-14v16m-4-4 4 4 4-4"/></symbol>
+    <symbol id="split" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v16"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><path d="M5 12h0m7 0h0m7 0h0" stroke-width="3.4"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+  </svg>
+
+  <main id="startup">
+    <img src="./PaperLibrary/assets/book.svg" width="44" height="44" alt="Paper Library">
+    <h1>正在打开文献库</h1>
+    <p>如果页面一直停在这里，请用 Edge 或 Chrome 打开，并检查旁边的 PaperLibrary/assets 文件是否齐全。</p>
+    <noscript>请同时启用浏览器的 JavaScript。</noscript>
+  </main>
+  <div id="library" class="waiting" hidden>
+    <header class="app-header">
+      <button class="icon-btn mobile-only" data-act="sidebar" aria-label="分类导航" aria-controls="sidebar" aria-expanded="false"><svg class="ico"><use href="#menu"/></svg></button>
+      <div class="brand"><img class="logo" src="./PaperLibrary/assets/book.svg" alt="">Paper Library</div>
+      <div class="query">
+        <svg class="ico" aria-hidden="true"><use href="#search"/></svg>
+        <input type="search" id="query" placeholder="搜索标题、作者、DOI、标签或笔记" aria-label="搜索文献和笔记" autocomplete="off">
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </div>
+      <div class="tools">
+        <button class="icon-btn" id="rescan" data-act="scan" title="刷新文献目录" aria-label="刷新"><svg class="ico"><use href="#sync"/></svg></button>
+        <button class="btn primary" data-act="add-root" title="选择目录" aria-label="选择目录"><svg class="ico"><use href="#folder"/></svg><span>选择目录</span></button>
+        <button class="icon-btn" data-act="settings" title="设置与备份" aria-label="设置与备份"><svg class="ico"><use href="#settings"/></svg></button>
+      </div>
+    </header>
+    <button id="shade" data-act="sidebar" tabindex="-1" aria-label="关闭分类导航" hidden></button>
+    <aside id="sidebar" aria-label="分类导航">
+      <div id="nav"></div>
+      <div class="sync-state" role="status"><span id="sync-dot"></span><span id="sync-status">等待目录授权</span></div>
+    </aside>
+    <main id="workspace">
+      <div id="filters">
+        <div class="heading"><h1 id="view-title">全部文献</h1><span id="total" aria-live="polite"></span></div>
+        <div class="selects">
+          <select class="control" id="year" aria-label="年份"><option value="">全部年份</option></select>
+          <select class="control" id="journal" aria-label="期刊"><option value="">全部期刊</option></select>
+          <label class="order"><svg class="ico"><use href="#sort"/></svg>
+            <select class="control" id="order" aria-label="排序">
+              <option value="recent">最近添加</option><option value="year">发表年份</option><option value="title">文献标题</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div id="conditions" hidden></div>
+      <div id="batch" hidden></div>
+      <div id="results" aria-label="文献列表"><div class="skeleton"></div></div>
+      <div id="pages" hidden></div>
+    </main>
+  </div>
+
+  <main id="reader" hidden>
+    <header class="reader-head">
+      <button class="btn" data-act="back" aria-label="返回文献库"><svg class="ico"><use href="#back"/></svg>文献库</button>
+      <h1 id="paper-title"></h1>
+      <div id="paper-actions"></div>
+    </header>
+    <div class="panes">
+      <div id="pdf"></div>
+      <div id="divider" role="separator" aria-orientation="vertical" tabindex="0"
+           aria-controls="pdf" aria-label="调整 PDF 宽度" aria-valuenow="65"
+           title="拖动调整分栏宽度，双击复原"></div>
+      <section id="inspector" aria-label="文献信息和笔记">
+        <div id="paper-info"></div>
+        <div id="editor"></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="feedback" role="status" hidden></div>
+</body>
+</html>
