@@ -14,7 +14,7 @@ import sections
 
 FORMAT = 'jsr-paper-library-v2'
 INDEX = 'data/library.json'
-ENTRY = '文献管理.html'
+ENTRY = 'paper-library.html'
 
 
 def uid():

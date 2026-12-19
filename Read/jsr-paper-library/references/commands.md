@@ -13,7 +13,7 @@ python -B scripts/library.py --library $root scan
 python -B scripts/library.py --library $root verify
 ```
 
-指定已存在的根目录。首次可多次传 --tag-path。重复 init 更新模板并增量扫描，保留库编号。更新前先保存网页编辑。scan 根据相对路径、字节数和毫秒修改时间判断变化，只对新增或变化的文件计算 SHA-256。网页打开或刷新时会直接读取 PDF 修改时间（`File.lastModified`）并更新 `files[].mtime`（Unix 毫秒），无需 Agent 补录。`search --view recent` 和网页“最近 7 天”均取现存副本中最新的修改时间，包含恰好 168 小时前至当前时刻的文献。全部副本缺失、修改时间未知或在未来的文献不计入。`--sort recent` 仍按首次入库时间排序。verify 重新核对所有在库 PDF 和图片关联。命令返回 UTF-8 JSON，检查退出码、errors 和每项改名结果。
+指定已存在的文献根目录。部署后双击根目录下的 `paper-library.html` 即可打开文献库。首次可多次传 --tag-path。重复 init 更新模板并增量扫描，保留库编号。更新前先保存网页编辑。scan 根据相对路径、字节数和毫秒修改时间判断变化，只对新增或变化的文件计算 SHA-256。网页打开或刷新时会直接读取 PDF 修改时间（`File.lastModified`）并更新 `files[].mtime`（Unix 毫秒），无需 Agent 补录。`search --view recent` 和网页“最近 7 天”均取现存副本中最新的修改时间，包含恰好 168 小时前至当前时刻的文献。全部副本缺失、修改时间未知或在未来的文献不计入。`--sort recent` 仍按首次入库时间排序。verify 重新核对所有在库 PDF 和图片关联。命令返回 UTF-8 JSON，检查退出码、errors 和每项改名结果。
 
 ## 一次性迁移
 

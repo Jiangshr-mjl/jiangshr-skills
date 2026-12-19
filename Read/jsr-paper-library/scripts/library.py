@@ -14,11 +14,11 @@ import scanner
 import rename_pdf
 import snapshots
 import sections
-from json_store import INDEX, commit, local, lock, note_doc, populate, to_index
+from json_store import ENTRY, INDEX, commit, local, lock, note_doc, populate, to_index
 
 def parser():
     p = argparse.ArgumentParser(description="Paper Library · 本地文献库")
-    p.add_argument("--library", help="包含文献管理.html 的文献根目录")
+    p.add_argument("--library", help=f"包含 {ENTRY} 的文献根目录")
     sub = p.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="在文献目录中部署纯 HTML 文献库并扫描")
     init.add_argument("folder", type=Path)

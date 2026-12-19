@@ -571,7 +571,7 @@ function progress(message, state='pending') {
   $('sync-dot').className = state
   $('sync-status').textContent = message
 }
-function authorize(message='选择「文献管理.html」所在的文件夹并允许读写。\n文献、笔记和图片都保存在本地。') {
+function authorize(message='选择当前 HTML 文件所在的文件夹并允许读写。\n文献、笔记和图片都保存在本地。') {
   $('library').classList.add('waiting')
   const retry = Disk.cached ? button('grant','重新授权','sync','','btn primary') : ''
   $('results').innerHTML = emptyState('folder','打开本地文献库',message,
@@ -601,7 +601,7 @@ async function connect(mode) {
     catalog=null
     $('nav').replaceChildren()
     $('pages').hidden=true
-    authorize(e.name==='AbortError'?undefined:(e.name==='NotFoundError'?'请选择文献管理.html 所在的文件夹。':e.message))
+    authorize(e.name==='AbortError'?undefined:(e.name==='NotFoundError'?'请选择当前 HTML 文件所在的文件夹。':e.message))
   } finally {
     scanning=false
     $('rescan').disabled=false
