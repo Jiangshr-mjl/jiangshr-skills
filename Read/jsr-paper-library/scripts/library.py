@@ -132,6 +132,21 @@ def extract(db,home,id,page,rect,figure,text):
     return notes.save_note(db,home,id,page=str(page),figure=figure,text=text,images=[uri])
 
 
+def queue_additions(before, after):
+    """Hand only fresh discoveries to the browser. Do not revisit old pending rows."""
+    if not after.get('autoImport', {}).get('extract', True):
+        return
+    known = {paper['id'] for paper in before['papers']}
+    paths = {f['path'].casefold() for f in before['files'] if not f['missing']}
+    for file in after['files']:
+        pid = file['paper_id']
+        if pid in known or file['missing'] or file['path'].casefold() in paths:
+            continue
+        after.setdefault('importQueue', []).append(dict(
+            id=pid, path=file['path'], size=file['size'], mtime=file['mtime']))
+        known.add(pid)
+
+
 def run(args):
     command = args.pop('command')
     path = args.pop('library')
@@ -236,8 +251,10 @@ def run(args):
         else:
             raise ValueError('未知操作')
         changed=to_index(db,root,data)
-        if command=='scan' and selected:
-            changed['firstImport']=False
+        if command=='scan':
+            queue_additions(data,changed)
+            if selected:
+                changed['firstImport']=False
         if changed!=data:
             commit(home/INDEX,changed,data)
         return result

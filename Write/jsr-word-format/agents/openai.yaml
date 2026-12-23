@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-word-format"
   short_description: "生成word统一格式"
-  default_prompt: "请用 $jsr-word-format 检查并统一这份 Word 文档的排版。"
+  default_prompt: "请用 $jsr-word-format 将这份报告生成排版统一的 Word 文档（.docx）。"

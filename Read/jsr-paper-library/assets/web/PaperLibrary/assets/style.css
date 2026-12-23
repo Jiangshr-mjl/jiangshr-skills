@@ -369,6 +369,29 @@ label.list-row:hover { background: var(--wash) }
 .list-row > span { flex: 1 }
 .rename-entry { border-top: 1px solid var(--line); padding: 12px 0 }
 .rename-entry small { margin: 3px 0 }
+.import-options { margin: 5px 0 9px; border-radius: 12px; background: var(--wash); padding: 0 14px }
+.import-options label, .import-status { display: flex; align-items: center; gap: 10px; min-height: 39px }
+.import-options label { justify-content: space-between; padding: 6px 0; cursor: pointer }
+.import-options label + label { border-top: 1px solid var(--line) }
+.import-options label:has(:disabled) { opacity: .5; cursor: default }
+.import-options input[role=switch] {
+  appearance: none; width: 36px; height: 22px; border-radius: 16px; padding: 2px; margin: 0;
+  background: #b7bbc4; transition: background .18s var(--ease);
+}
+.import-options input::after {
+  display: block; content: ""; width: 18px; height: 18px; border-radius: 50%;
+  background: white; box-shadow: 0 1px 3px #0003; transition: transform .2s var(--ease);
+}
+.import-options input:checked { background: var(--blue) }
+.import-options input:checked::after { transform: translateX(14px) }
+@media (forced-colors:active) {
+  .import-options input[role=switch] { appearance: auto }
+  .import-options input::after { display: none }
+}
+.dialog-body .import-help, .import-status > span { color: var(--muted); font-size: .87rem; line-height: 1.5 }
+.import-status { flex-wrap: wrap; min-height: 24px }
+.import-status .text-btn { margin-left: auto }
+.import-target { font-weight: 500; font-size: .94rem; margin-top: 5px }
 .dialog-body .action-list { gap: 10px; margin-bottom: 20px }
 .exit { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 20px }
 #warning { margin: 0 24px 16px; color: var(--red); max-height: 20vh; overflow: auto }

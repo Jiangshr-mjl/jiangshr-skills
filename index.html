@@ -255,7 +255,7 @@
           <h2 class="skill-title" id="jsr-paper-library-title" lang="en">jsr-paper-library</h2>
           <p class="summary">让你管理文献得心应手</p>
           <div class="actions">
-            <a class="download" href="./downloads/jsr-paper-library.zip?v=ca3dc31e8a2bbc4e" download aria-label="下载 Skill，jsr-paper-library ZIP">下载 Skill <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <a class="download" href="./downloads/jsr-paper-library.zip?v=5eb17915815ff510" download aria-label="下载 Skill，jsr-paper-library ZIP">下载 Skill <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
             <button data-copy aria-label="复制提示词，jsr-paper-library">
@@ -274,8 +274,8 @@
             <summary><span>查看用法</span><span>收起用法</span></summary>
             <div class="usage">
               <p class="prompt-label">调用示例</p>
-              <p class="prompt">使用 $jsr-paper-library 管理 D:\文献，在该目录生成或更新 paper-library.html，保留原始 PDF 和已有笔记。</p>
-              <p class="description">用户指定文献目录时，默认就地生成或更新可双击的 paper-library.html。用 Edge 或 Chrome 完全离线管理 PDF、多级标签分区、课题组和图文笔记。支持从旧版 SQLite 迁移、检索本地 JSON、提取论文图片和规范重命名。</p>
+              <p class="prompt">使用 $jsr-paper-library 管理 D:\文献，在该目录生成或更新 paper-library.html，仅自动整理新增文献，保留已有文件和笔记。</p>
+              <p class="description">用户指定文献目录时，默认就地生成或更新可双击的 paper-library.html。用 Edge 或 Chrome 离线管理 PDF、多级标签分区、课题组和图文笔记。仅对新增论文自动提取书目，信息可靠时按规范改名，支持撤销和可选的 Crossref 核实。支持旧版 SQLite 迁移和提取论文图片。</p>
             </div>
           </details>
         </div>
@@ -283,7 +283,7 @@
   <div class="reading library-example" data-switch>
     <h3>城市边界层的日变化</h3>
     <p class="annotation">虚构文献与笔记示例</p>
-    <p>双击「paper-library.html」，在桌面版 Edge 或 Chrome 中允许读写该文件所在的文献目录。刷新即可扫描新增的 PDF。</p>
+    <p>双击「paper-library.html」，在桌面版 Edge 或 Chrome 中允许读写该文件所在的文献目录。打开或刷新时，仅为新论文离线提取书目。信息可靠时自动改名，存疑时保留原名。可在设置中查看记录、撤销改名或开启 Crossref 联网核实。</p>
     
     <div class="choices" role="tablist" aria-label="同一篇文献的分类与笔记">
     <button id="library-tab-0" role="tab" aria-controls="library-panel-0"
@@ -476,7 +476,7 @@
           <h2 class="skill-title" id="jsr-word-format-title" lang="en">jsr-word-format</h2>
           <p class="summary">生成word<wbr>统一格式</p>
           <div class="actions">
-            <a class="download" href="./downloads/jsr-word-format.zip?v=b23b17f25ebbd28d" download aria-label="下载 Skill，jsr-word-format ZIP">下载 Skill <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            <a class="download" href="./downloads/jsr-word-format.zip?v=8c433cc0ac135161" download aria-label="下载 Skill，jsr-word-format ZIP">下载 Skill <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a>
             <button data-copy aria-label="复制提示词，jsr-word-format">
@@ -495,8 +495,8 @@
             <summary><span>查看用法</span><span>收起用法</span></summary>
             <div class="usage">
               <p class="prompt-label">调用示例</p>
-              <p class="prompt">请用 $jsr-word-format 检查并统一这份 Word 文档的排版。</p>
-              <p class="description">用户撰写、生成、修订或统一排版 Word（.docx）报告、论文、项目总结及其他研究文档时的默认排版规范。依据中山大学本科毕业论文（设计）写作与印制规范设置字体、字号、行距、页边距、标题层级、图表、公式和页码；按任务选用适用条款，优先遵循用户当次指定的模板及版式。</p>
+              <p class="prompt">请用 $jsr-word-format 将这份报告生成排版统一的 Word 文档（.docx）。</p>
+              <p class="description">仅当用户明确要求生成或导出 Word 文档（.docx）时调用。依据中山大学本科毕业论文（设计）写作与印制规范设置字体、字号、行距、页边距、标题层级、图表、公式和页码；按任务选用适用条款，优先遵循用户当次指定的模板及版式。</p>
             </div>
           </details>
         </div>
@@ -874,7 +874,7 @@
 <a lang="en" href="#Code" data-group="Code">Code</a></nav>
     </main>
     <div class="sr-only" role="status" id="feedback"></div>
-    <script data-site-version="72b83fe209cc6cd1" data-manifest="./version.json">
+    <script data-site-version="306e2dfc1de6f856" data-manifest="./version.json">
 // 构建时内联在首页及各栏目页中，独立于主应用运行。
 (() => {
   const { siteVersion, manifest } = document.currentScript.dataset

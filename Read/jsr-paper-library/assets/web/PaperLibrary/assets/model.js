@@ -125,6 +125,7 @@ window.Library = (() => {
     const labels = kind => index.labels.filter(l=>l.kind===kind).map(l=>({...l,section:l.section||'',
       count:all.filter(p=>p[kind+'s'].includes(l.name)).length})).sort(compareItems)
     return {home:D.root.name+'/PaperLibrary',reader:index.reader,backups,
+      autoImport:AutoImport.options(index),importHistory:index.importHistory||[],
       roots:rootItems(index),
       sections:[...sections.values()].sort((a,b)=>byTitle(a.path,b.path)),
       tags:labels('tag'),groups:labels('group'),
@@ -203,10 +204,12 @@ window.Library = (() => {
     const [,journal='',year='',author='',title='',kind='',label='']=m||[]
     return {journal,year,author,title,kind,label,doi:'',pending:1}
   }
-  async function scan(progress) {
+  async function scan(progress,automate) {
     const data = structuredClone(index)
     const files = new Map(data.files.map(f=>[f.path,f]))
     const hashes = new Map(data.papers.map(p=>[p.sha256,p.id]))
+    const priorPaths = new Set(data.files.filter(f=>!f.missing).map(f=>AutoImport.pathKey(f.path)))
+    const incoming = new Map()
     const remaining = new Set(files.keys())
     const entries = [], errors = [], changed = new Set()
     let added=0, hashed=0, dirty=false
@@ -231,14 +234,16 @@ window.Library = (() => {
         if (!(await f.slice(0,1024).text()).includes('%PDF-') || !(await f.slice(-8192).text()).includes('%%EOF'))
           throw Error('文件未写完或格式有误')
         hashed++
-        const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),
-          b=>b.toString(16).padStart(2,'0')).join('')
+        const sha=await AutoImport.digest(await f.arrayBuffer())
         const check=await handle.getFile()
         if (check.size!==f.size || check.lastModified!==f.lastModified) throw Error('仍在写入')
         let id=hashes.get(sha)
         if (!id) {
           id=D.uid()
-          data.papers.push({id,sha256:sha,created:Math.floor(Date.now()/1000),...parse(f.name)})
+          const paper={id,sha256:sha,created:Math.floor(Date.now()/1000),...parse(f.name)}
+          data.papers.push(paper)
+          // Replacing the bytes of a known file is not a new download.
+          if (!priorPaths.has(AutoImport.pathKey(path))) incoming.set(id,path)
           hashes.set(sha,id)
           added++
         } else if (rows.has(id)) changed.add(id)
@@ -251,21 +256,49 @@ window.Library = (() => {
       if (!f.missing) { f.missing=1; dirty=true }
     }
     const before = rows
+    // CLI init/scan may have indexed a new paper before its first browser launch.
+    // Consume only explicit, unedited additions. Never infer work from pending=1.
+    if (data.importQueue) {
+      for (const item of data.importQueue) {
+        const file=files.get(item.path)
+        if (file && !file.missing && file.paper_id===item.id &&
+            file.size===item.size && file.mtime===item.mtime) incoming.set(item.id,item.path)
+      }
+      delete data.importQueue
+      dirty=true
+    }
+    let jobs=[]
+    data.files=[...files.values()]
+    if (AutoImport.recover(data)) dirty=true
     if (dirty) {
-      data.files=[...files.values()]
-      await saveIndex(data)
+      if (automate && incoming.size) {
+        const handled=new Set(data.importHistory?.map(item=>item.id))
+        const handles=new Map(entries)
+        const candidates=[]
+        for (const paper of data.papers) {
+          const path=incoming.get(paper.id)
+          if (path && paper.pending && !handled.has(paper.id) && handles.has(path))
+            candidates.push({paper,file:files.get(path),handle:handles.get(path)})
+        }
+        jobs=await AutoImport.prepare(data,candidates,entries,progress)
+      }
+      if (jobs.some(job=>job.entry.state==='planned')) progress('正在核对文件并重命名')
+      await AutoImport.apply(data,index,jobs)
+      index=data
+      rebuild()
     }
     const missing=[...before.values()].filter(p=>!p.missing && rows.get(p.id).missing).length
-    return {added,changed:changed.size,missing,errors,hashed}
+    return {added,changed:changed.size,missing,errors,hashed,processed:jobs.length,
+      renamed:jobs.filter(j=>j.entry.state==='renamed').length,review:jobs.filter(j=>j.entry.state==='review').length}
   }
-  async function reload(progress) {
+  async function reload(progress,automate=true) {
     progress('正在读取本地数据')
     const state=await D.load()
     index=state.index
     notes=state.notes
     backups=await D.backups()
     rebuild()
-    return scan(progress)
+    return scan(progress,automate)
   }
   async function saveIndex(data) {
     D.sections(data)
@@ -440,16 +473,26 @@ window.Library = (() => {
             [...notes].some(([id,doc])=>doc.revision!==now.notes.get(id)?.revision)) throw Error(D.conflict)
         await D.restore(now,p.name)
       })
-      if (action==='restore') await reload(()=>{})
+      if (action==='restore') await reload(()=>{},false)
       else backups=await D.backups()
       return result
     }
     const data=structuredClone(index)
     switch(action) {
+      case 'undoImport': {
+        const failure=await AutoImport.undo(data,index,p.id)
+        index=data
+        rebuild()
+        if (failure) throw failure
+        return
+      }
       case 'section': changeSection(data,p); break
       case 'source': changeSource(data,p); break
       case 'reorder': reorder(data,p); break
-      case 'settings': data.reader=p.reader; break
+      case 'settings':
+        data.reader=p.reader
+        if (p.autoImport) data.autoImport=AutoImport.options(p)
+        break
       case 'update': Object.assign(data.papers.find(row=>row.id===p.id),p,{pending:0}); break
       case 'classify': for (const op of p.changes||[p]) classify(data,{...p,...op}); break
       case 'folders':

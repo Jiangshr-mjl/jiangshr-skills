@@ -18,8 +18,11 @@
     #startup input { width: 100%; box-sizing: border-box; border: 1px solid #cdd7e3; background: #f5f7fa; border-radius: 6px; padding: 10px; margin-top: 5px; font: inherit; color: inherit }
   </style>
   <meta name="library-id" content="__LIBRARY_ID__">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; img-src file: data: blob:; frame-src blob:; object-src blob:; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; worker-src blob:; connect-src https://api.crossref.org/works/; style-src file: 'unsafe-inline'; img-src file: data: blob:; frame-src blob:; object-src blob:; base-uri 'none'; form-action 'none'">
   <script defer src="./PaperLibrary/assets/storage.js"></script>
+  <script defer src="./PaperLibrary/assets/pdf-reader.js"></script>
+  <script defer src="./PaperLibrary/assets/bibliography.js"></script>
+  <script defer src="./PaperLibrary/assets/auto-import.js"></script>
   <script defer src="./PaperLibrary/assets/model.js"></script>
   <script defer src="./PaperLibrary/assets/editor.js"></script>
   <script defer src="./PaperLibrary/assets/app.js"></script>

@@ -32,6 +32,8 @@ def restore(home, data, docs, name):
         index,loaded = populate(db,home.parent,folder)
     if data['id'] != index['id']:
         raise ValueError('请使用该文献库的备份')
+    index.pop('importQueue', None)
+    index['autoImport'] = data.get('autoImport', {})
     for doc in loaded.values():
         for item in doc['attachments']:
             if not local(folder,item['path']).is_file():

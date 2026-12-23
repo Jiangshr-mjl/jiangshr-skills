@@ -570,6 +570,8 @@ async function refresh() {
 function progress(message, state='pending') {
   $('sync-dot').className = state
   $('sync-status').textContent = message
+  const title=$('results').querySelector('.scan-progress')
+  if (title) title.textContent=message
 }
 function authorize(message='选择当前 HTML 文件所在的文件夹并允许读写。\n文献、笔记和图片都保存在本地。') {
   $('library').classList.add('waiting')
@@ -588,7 +590,10 @@ async function connect(mode) {
     if (mode==='pick') { selected.clear(); clearQuery(true) }
     if (dialog.open) dialog.close()
     progress('正在检查文献')
-    if (!catalog) $('results').innerHTML=emptyState('sync','正在检查文献目录','首次读取需要计算 PDF 的内容摘要，请稍候。')
+    if (!catalog) {
+      $('results').innerHTML=emptyState('sync','正在检查文献目录','只处理新发现的文献。请保持页面打开，直到检查完成。')
+      $('results').querySelector('h2').classList.add('scan-progress')
+    }
     const result=await Library.reload(progress)
     await refresh()
     $('library').classList.remove('waiting')
@@ -596,6 +601,7 @@ async function connect(mode) {
     $('sync-status').title=catalog.home+' · 本次计算 '+result.hashed+' 份文件摘要'
     if (result.errors.length || mode==='refresh') showScan(result)
     else if (Library.first) folders()
+    else if (result.processed) showScan(result)
   } catch(e) {
     if (e.name==='AbortError' && catalog) return
     catalog=null
@@ -610,7 +616,13 @@ async function connect(mode) {
 }
 
 function showScan(result) {
-  const summary = `新增 ${result.added} 篇，更新 ${result.changed} 篇，新增缺失 ${result.missing} 篇`
+  const counts = [`新增 ${result.added} 篇`]
+  if (result.changed) counts.push(`更新 ${result.changed} 篇`)
+  if (result.missing) counts.push(`新增缺失 ${result.missing} 篇`)
+  if (result.processed && !result.added) counts[0]=`整理 ${result.processed} 篇`
+  if (result.renamed) counts.push(`已改名 ${result.renamed} 篇`)
+  if (result.review) counts.push(`待核对 ${result.review} 篇`)
+  const summary=counts.join('，')+(result.renamed?'。可在设置的「整理记录」中撤销。':'')
   if (result.errors?.length) {
     modal('扫描结果', `<p>${summary}</p><p>以下文件或目录未能读取</p>
       <ul class="list">${result.errors.map(text => `<li>${esc(text)}</li>`).join('')}</ul>`, '完成', () => dialog.close())
@@ -792,12 +804,50 @@ function renamePapers(ids) {
   dialog.querySelector('textarea').select()
 }
 
+function importEntry(item) {
+  const states={renamed:'已改名',undone:'已撤销',review:'保留原名',metadata:'已提取',
+    current:'文件名已规范',duplicate:'重复文件',planned:'待核对',undoing:'待核对'}
+  const renamed=['renamed','undone'].includes(item.state)
+  return `<div class="rename-entry">
+    <div class="import-status"><strong>${esc(states[item.state]||'待核对')}</strong>
+      <span>${esc(item.source)} · ${esc(new Date(item.at).toLocaleDateString())}</span>
+      ${item.state==='renamed'?button('undo-import','撤销改名',null,item.id,'text-btn'):''}
+    </div>
+    <small>${esc(item.state==='undone' ? item.to : item.from)}</small>
+    ${renamed?`<div class="import-target">→ ${esc(basename(item.state==='undone' ? item.from : item.to))}</div>`:''}
+    ${item.message?`<small>${esc(item.message)}</small>`:''}
+    ${item.notice?`<small>${esc(item.notice)}</small>`:''}
+  </div>`
+}
+
+function importHistory() {
+  const list=catalog.importHistory.slice().reverse()
+  modal('整理记录', `<div class="between"><p>仅记录新增文献的自动整理。撤销只还原文件名。</p>
+    ${button('settings','返回设置',null,'','text-btn')}</div>
+    ${list.length ? list.map(importEntry).join('') : '<p>还没有自动整理的文献。</p>'}`)
+}
+
+function undoImport(id) {
+  const item=catalog.importHistory.find(h=>h.id===id && h.state==='renamed')
+  if (!item) throw Error('没有可撤销的改名记录')
+  modal('撤销自动改名',`<p>将以下 PDF 的文件名还原，书目、标签和笔记都会保留。</p>
+    <p class="path">${esc(item.to)}</p><p>还原为</p><p class="path">${esc(item.from)}</p>`,
+    '确认撤销',async()=>{
+      await api('undoImport',{id})
+      await refresh()
+      dialog.close()
+      notify('已还原文件名')
+    })
+}
+
 function details(p) {
+  const imported=catalog.importHistory.find(item=>item.id===p.id)
   modal('文献操作', `<div data-id="${esc(p.id)}"><strong>${esc(titleOf(p))}</strong>
     <p>${meta(p)}</p><div class="labels">${labelsOf(p)}</div>
     <div class="action-list">${button('edit','编辑信息','incomplete',p.id)}
       ${button('edit-tags','主题标签','tag',p.id)}${button('edit-groups','课题组','group',p.id)}
       ${button('rename','重命名','all',p.id)}</div>
+    ${imported?importEntry(imported):''}
     <h3>文件位置</h3>${(p.paths?.length ? p.paths : [p.path]).map(path => `<p class="path">${esc(path || '未关联文件')}</p>`).join('')}
     ${p.missing ? '<p class="red">没有可用的 PDF，请检查来源目录。</p>' :
       `<div class="action-list">${button('open','新标签页打开','open',p.id)}${button('reveal','复制相对路径','folder',p.id)}</div>`}
@@ -805,10 +855,21 @@ function details(p) {
 }
 
 function settings() {
+  const {extract,rename,crossref}=catalog.autoImport
+  const toggle=(name,checked,label)=>`<label>
+    <span>${label}</span><input type="checkbox" role="switch" name="${name}" ${checked?'checked':''}>
+  </label>`
   modal('设置与备份', `
     <h3>打开文献时</h3>
     <div class="radios"><label><input type="radio" name="reader" value="split" ${catalog.reader === 'split' ? 'checked' : ''}> 网页分栏阅读</label>
       <label><input type="radio" name="reader" value="system" ${catalog.reader === 'system' ? 'checked' : ''}> 新标签页打开 PDF，网页记笔记</label></div>
+    <div class="between"><h3>新增文献</h3>${button('import-history','整理记录',null,'','text-btn')}</div>
+    <div class="import-options">
+      ${toggle('extract',extract,'自动提取书目信息')}
+      ${toggle('rename',rename,'信息可靠时自动重命名')}
+      ${toggle('crossref',crossref,'通过 Crossref 联网核实 DOI')}
+    </div>
+    <p class="import-help">仅处理新文献，信息存疑时保留原名。联网核实仅发送 DOI，不上传 PDF、文件名或笔记。</p>
     <div class="between"><h3>文献目录</h3>${button('folders','目录转标签','tag','','text-btn')}</div>
     <p>打开页面或刷新时检查新增 PDF。移动后可重新选择本目录。</p>
     <div class="between"><h3>本地文献库</h3>${button('backup','立即备份','save','','text-btn')}</div>
@@ -819,11 +880,19 @@ function settings() {
       ${button('restore','恢复备份')}</div>` : '<p>暂无备份</p>'}
     <div class="exit">${button('add-root','重新选择目录','folder','','text-btn')}</div>`,
     '保存设置', async data => {
-      await api('settings', {reader:data.get('reader')})
+      await api('settings', {reader:data.get('reader'),autoImport:{
+        extract:data.has('extract'),rename:data.has('rename'),crossref:data.has('crossref')
+      }})
       dialog.close()
       await refresh()
       notify('设置已保存')
     })
+  const extraction=dialog.querySelector('[name=extract]')
+  const dependencies=()=>{
+    for (const box of dialog.querySelectorAll('[name=rename],[name=crossref]')) box.disabled=!extraction.checked
+  }
+  extraction.onchange=dependencies
+  dependencies()
 }
 
 function confirmChange(title, description, action, payload, confirmLabel) {
@@ -1021,6 +1090,8 @@ async function act(el) {
       return
     case 'back': return back()
     case 'settings': return settings()
+    case 'import-history': return importHistory()
+    case 'undo-import': return undoImport(value)
     case 'backup': {
       const result = await api('backup')
       await refresh()

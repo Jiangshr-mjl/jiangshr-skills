@@ -1,4 +1,4 @@
 interface:
   display_name: "jsr-paper-library"
   short_description: "让你管理文献得心应手"
-  default_prompt: '使用 $jsr-paper-library 管理 D:\文献，在该目录生成或更新 paper-library.html，保留原始 PDF 和已有笔记。'
+  default_prompt: '使用 $jsr-paper-library 管理 D:\文献，在该目录生成或更新 paper-library.html，仅自动整理新增文献，保留已有文件和笔记。'

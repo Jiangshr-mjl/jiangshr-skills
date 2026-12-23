@@ -38,6 +38,11 @@ window.Disk = (() => {
     return (list.length ? await directory(list.join('/'),create,base) : base).getFileHandle(name,{create})
   }
   async function read(path,base=home) { return (await file(path,false,base)).getFile() }
+  function pdfFile(path) {
+    if (!/\.pdf$/i.test(path) || parts(path)[0].toLowerCase()==='paperlibrary')
+      throw Error('文献路径无效')
+    return file(path,false,root)
+  }
   async function json(path,optional=false,base=home) {
     try {
       const f = await read(path,base)
@@ -215,6 +220,9 @@ window.Disk = (() => {
     const prefix = 'backups/'+name+'/'
     const next = await load(prefix)
     if (next.index.id !== previous.index.id) throw Error('备份来自其他文献库')
+    // A restore is not an import or permission to start online lookups.
+    next.index.autoImport=AutoImport.options(previous.index)
+    delete next.index.importQueue
     for (const doc of next.notes.values()) for (const img of doc.attachments) await read(prefix+img.path)
     await saveCopy(previous,prefix)
     for (const doc of next.notes.values()) for (const img of doc.attachments) await write(img.path,await read(prefix+img.path))
@@ -234,6 +242,6 @@ window.Disk = (() => {
       throw e
     }
   }
-  return {uid,choose,sections,load,commit,json,read,write,lock,notePath,indexPath,conflict,backups,saveCopy,restore,
+  return {uid,choose,sections,load,commit,json,read,write,lock,notePath,indexPath,conflict,backups,saveCopy,restore,pdfFile,
     get root(){return root},get cached(){return cached}}
 })()

@@ -4,7 +4,17 @@
 
 例如，`Proc Natl Acad Sci USA - 2018 - Schiro - GoAmazon2014-5 campaign points to deep-inflow approach to deep convection across scales.pdf`。
 
-扫描只登记文献。用 `python -B scripts/library.py --library "D:\文献" rename <文献ID>` 预览，可以一次列出多个 ID。核对来源和目标路径后，加 `--apply` 执行。每篇只处理预览列出的那份 PDF。有多个副本时，其他副本保持原样。
+## 浏览器自动整理
+
+首次发现一篇新论文时，离线读取 PDF 信息字典、XMP 和首页文字，核对题目、第一作者、期刊及发表年份。题目与署名无法核实、资料有冲突或信息不全时保留原名，已识别的字段可在“待整理”中核对。扫描版图片不会自动做 OCR。无法确认的期刊缩写或附件标识需人工确认。
+
+可在设置中开启 Crossref 核实。仅通过 DOI 查询，检查返回的 DOI、文献类型和本地证据是否吻合。优先采用正式卷期年份。联网查询失败时仍可依据完整的本地信息整理。
+
+同名目标已有其他内容时按顺序添加编号。目标内容相同或来源文件发生变化时不覆盖。只使用浏览器支持的原地改名，保留整理记录，允许撤销。按文件修改时间筛选时，改名后以磁盘实际时间为准。
+
+## Agent 手动改名
+
+命令行扫描本身不改名。用 `python -B scripts/library.py --library "D:\文献" rename <文献ID>` 预览，可以一次列出多个 ID。核对来源和目标路径后，加 `--apply` 执行。每篇只处理预览列出的那份 PDF。有多个副本时，其他副本保持原样。
 
 ## 核对字段
 
